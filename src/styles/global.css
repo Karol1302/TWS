@@ -2902,8 +2902,7 @@ figcaption {
 }
 
 @media (max-width: 720px) {
-  .site-nav__wordmark small,
-  .site-nav__desktop-only {
+  .site-nav__wordmark small {
     display: none;
   }
   .site-nav ul {
@@ -2919,8 +2918,25 @@ figcaption {
     width: min(calc(100% - 1.75rem), var(--shell));
   }
   .site-header__inner {
-    gap: 0.45rem 0.75rem;
+    flex-wrap: nowrap;
+    gap: 0.45rem 0.65rem;
     padding-block: 0.5rem;
+  }
+  .site-nav__wordmark {
+    display: none;
+  }
+  .site-nav__seal {
+    width: 2.05rem;
+    height: 2.05rem;
+    flex-shrink: 0;
+  }
+  .site-nav ul {
+    flex-wrap: nowrap;
+    gap: 0.15rem 0.65rem;
+  }
+  .site-nav li a {
+    font-size: 0.82rem;
+    white-space: nowrap;
   }
   .hero {
     padding-top: 6.8rem;
@@ -3188,5 +3204,22 @@ figcaption {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-header__inner {
+    gap: 0.35rem;
+  }
+  .site-nav__seal {
+    width: 1.95rem;
+    height: 1.95rem;
+  }
+  .site-nav ul {
+    gap: 0.1rem 0.42rem;
+  }
+  .site-nav li a {
+    padding-inline: 0.12rem;
+    font-size: 0.78rem;
   }
 }
