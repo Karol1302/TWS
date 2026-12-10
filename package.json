@@ -22,11 +22,11 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/cormorant-garamond": "^5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
