@@ -1465,7 +1465,7 @@ picture.hero__rider img,
   margin-top: auto;
 }
 
-/* Filter bar */
+/* Search & view controls */
 .filter-controls {
   display: flex;
   flex-wrap: wrap;
@@ -1474,26 +1474,12 @@ picture.hero__rider img,
   gap: 0.9rem 1.25rem;
   margin-bottom: 1.2rem;
 }
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-.filter-inputs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-  flex: 1 1 18rem;
-  justify-content: flex-end;
-}
 .filter-field {
   min-width: 0;
-  flex: 1 1 11rem;
-  max-width: 17rem;
+  flex: 1 1 14rem;
+  max-width: 22rem;
 }
-.filter-search,
-.filter-select {
+.filter-search {
   width: 100%;
   min-height: 2.6rem;
   padding: 0.45rem 0.9rem;
@@ -1504,8 +1490,7 @@ picture.hero__rider img,
   font: inherit;
   font-size: 0.88rem;
 }
-.filter-search:focus-visible,
-.filter-select:focus-visible {
+.filter-search:focus-visible {
   outline: 2px solid var(--forest);
   outline-offset: 2px;
 }
@@ -1552,36 +1537,9 @@ picture.hero__rider img,
   outline-offset: 2px;
 }
 @media (max-width: 720px) {
-  .filter-inputs {
-    justify-content: stretch;
-  }
   .filter-field {
     max-width: none;
   }
-}
-.filter-chip {
-  min-height: 2.6rem;
-  padding: 0.45rem 1.05rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--paper-bright);
-  color: var(--forest);
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 200ms var(--ease-silk),
-    color 200ms var(--ease-silk),
-    border-color 200ms var(--ease-silk);
-}
-.filter-chip:hover {
-  border-color: var(--copper);
-  color: var(--copper);
-}
-.filter-chip[aria-pressed="true"] {
-  border-color: var(--forest);
-  background: var(--forest);
-  color: var(--paper-bright);
 }
 .filter-status {
   min-height: 1.4rem;

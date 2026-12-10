@@ -4,14 +4,11 @@ import PageHeader from "../../components/PageHeader.astro";
 import PostCard from "../../components/PostCard.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getPublishedPosts } from "../../lib/posts";
-import { POST_CATEGORIES } from "../../lib/site";
 
 const posts = await getPublishedPosts();
 const featured = posts.filter((post) => post.data.featured);
 const regular = posts.filter((post) => !post.data.featured);
 const ordered = [...featured, ...regular];
-const eventCount = ordered.filter((post) => post.data.kind === "wydarzenie").length;
-const newsCount = ordered.filter((post) => post.data.kind === "aktualnosc").length;
 ---
 
 <BaseLayout
@@ -29,67 +26,35 @@ const newsCount = ordered.filter((post) => post.data.kind === "aktualnosc").leng
       {ordered.length > 0 ? (
         <>
           <div class="filter-controls">
-            <div class="filter-bar" role="toolbar" aria-label="Filtruj wpisy według typu">
-              <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">
-                Wszystkie ({ordered.length})
+            <label class="filter-field">
+              <span class="sr-only">Szukaj po tytule lub opisie</span>
+              <input
+                type="search"
+                class="filter-search"
+                data-search-input
+                placeholder="Szukaj po tytule lub opisie…"
+                autocomplete="off"
+              />
+            </label>
+            <div class="view-toggle" role="group" aria-label="Układ wpisów">
+              <button
+                type="button"
+                class="view-toggle__btn"
+                data-view-mode="list"
+                aria-pressed="true"
+              >
+                <Icon name="list" size={15} />
+                Lista
               </button>
               <button
                 type="button"
-                class="filter-chip"
-                data-filter="aktualnosc"
+                class="view-toggle__btn"
+                data-view-mode="gallery"
                 aria-pressed="false"
               >
-                Aktualności ({newsCount})
+                <Icon name="grid" size={15} />
+                Galeria
               </button>
-              <button
-                type="button"
-                class="filter-chip"
-                data-filter="wydarzenie"
-                aria-pressed="false"
-              >
-                Wydarzenia ({eventCount})
-              </button>
-            </div>
-            <div class="filter-inputs">
-              <label class="filter-field">
-                <span class="sr-only">Szukaj po tytule lub opisie</span>
-                <input
-                  type="search"
-                  class="filter-search"
-                  data-search-input
-                  placeholder="Szukaj po tytule lub opisie…"
-                  autocomplete="off"
-                />
-              </label>
-              <label class="filter-field">
-                <span class="sr-only">Filtruj według kategorii</span>
-                <select class="filter-select" data-category-filter aria-label="Kategoria">
-                  <option value="all">Wszystkie kategorie</option>
-                  {POST_CATEGORIES.map((category) => (
-                    <option value={category}>{category}</option>
-                  ))}
-                </select>
-              </label>
-              <div class="view-toggle" role="group" aria-label="Układ wpisów">
-                <button
-                  type="button"
-                  class="view-toggle__btn"
-                  data-view-mode="list"
-                  aria-pressed="true"
-                >
-                  <Icon name="list" size={15} />
-                  Lista
-                </button>
-                <button
-                  type="button"
-                  class="view-toggle__btn"
-                  data-view-mode="gallery"
-                  aria-pressed="false"
-                >
-                  <Icon name="grid" size={15} />
-                  Galeria
-                </button>
-              </div>
             </div>
           </div>
           <p class="filter-status" aria-live="polite" data-filter-status></p>
@@ -120,15 +85,13 @@ const newsCount = ordered.filter((post) => post.data.kind === "aktualnosc").leng
     const { signal } = filterController;
 
     document.querySelectorAll<HTMLElement>("[data-filter-root]").forEach((root) => {
-      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter]"));
       const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-post-kind]"));
       const status = root.querySelector<HTMLElement>("[data-filter-status]");
       const emptyMsg = root.querySelector<HTMLElement>("[data-filter-empty]");
       const searchInput = root.querySelector<HTMLInputElement>("[data-search-input]");
-      const categorySelect = root.querySelector<HTMLSelectElement>("[data-category-filter]");
       const postList = root.querySelector<HTMLElement>("[data-post-list]");
       const viewButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-view-mode]"));
-      if (!buttons.length || !cards.length) return;
+      if (!cards.length) return;
 
       const applyViewMode = (mode: "list" | "gallery") => {
         postList?.classList.toggle("post-list--list", mode === "list");
@@ -148,10 +111,7 @@ const newsCount = ordered.filter((post) => post.data.kind === "aktualnosc").leng
         );
       });
 
-      let activeKind = "all";
-
       const applyFilters = () => {
-        const activeCategory = categorySelect?.value ?? "all";
         const query = searchInput?.value ?? "";
         let visible = 0;
         cards.forEach((card) => {
@@ -161,16 +121,12 @@ const newsCount = ordered.filter((post) => post.data.kind === "aktualnosc").leng
               category: card.dataset.postCategory ?? "",
               searchText: card.dataset.postSearch ?? "",
             },
-            { activeKind, activeCategory, query },
+            { activeKind: "all", activeCategory: "all", query },
           );
           card.hidden = !match;
           if (match) visible += 1;
         });
-        buttons.forEach((btn) =>
-          btn.setAttribute("aria-pressed", String(btn.dataset.filter === activeKind)),
-        );
-        const isFiltered =
-          activeKind !== "all" || activeCategory !== "all" || query.trim().length > 0;
+        const isFiltered = query.trim().length > 0;
         if (status) {
           status.textContent = !isFiltered
             ? ""
@@ -181,24 +137,7 @@ const newsCount = ordered.filter((post) => post.data.kind === "aktualnosc").leng
         }
       };
 
-      buttons.forEach((button) => {
-        button.addEventListener(
-          "click",
-          () => {
-            activeKind = button.dataset.filter ?? "all";
-            applyFilters();
-          },
-          { signal },
-        );
-      });
-
       searchInput?.addEventListener("input", applyFilters, { signal });
-      categorySelect?.addEventListener("change", applyFilters, { signal });
-
-      if (window.location.hash === "#wydarzenia") {
-        activeKind = "wydarzenie";
-        applyFilters();
-      }
     });
   };
 
