@@ -32,7 +32,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/markdown-remark": "^7.3.10",
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^24.0.0",
     "@types/qrcode": "^1.5.6",
     "@vitest/coverage-v8": "^4.1.10",
