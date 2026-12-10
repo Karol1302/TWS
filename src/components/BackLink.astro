@@ -1,0 +1,20 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  href: string;
+  label?: string;
+  variant?: "on-dark" | "on-paper";
+}
+
+const { href, label = "Wróć", variant = "on-dark" } = Astro.props;
+---
+
+<a
+  class:list={["back-link", variant === "on-paper" ? "back-link--on-paper" : "back-link--on-dark"]}
+  href={href}
+  data-safe-back
+>
+  <Icon name="arrow-left" size={16} />
+  <span>{label}</span>
+</a>

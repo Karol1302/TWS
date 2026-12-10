@@ -1,0 +1,20 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Nie znaleziono strony"
+  description="Podany adres nie prowadzi do istniejącej strony."
+  noindex
+>
+  <section class="not-found grain">
+    <div>
+      <p class="eyebrow">Zgubiony szlak</p>
+      <h1>404</h1>
+      <p>Ta ścieżka nie prowadzi do żadnej opublikowanej strony.</p>
+      <a class="button-link" href={import.meta.env.BASE_URL}>
+        Wróć na stronę główną
+      </a>
+    </div>
+  </section>
+</BaseLayout>

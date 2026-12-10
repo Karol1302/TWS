@@ -1,0 +1,51 @@
+{
+  "name": "tradycja-w-siodle",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "cross-env ASTRO_TELEMETRY_DISABLED=1 astro check && tsc --noEmit",
+    "test": "vitest run --pool=threads --maxWorkers=1 --no-file-parallelism",
+    "test:watch": "vitest",
+    "validate:content": "node --experimental-strip-types scripts/validate-content.ts",
+    "validate:images": "node --experimental-strip-types scripts/validate-images.ts",
+    "smoke": "node --experimental-strip-types scripts/smoke-dist.ts",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run validate:content && npm run validate:images && npm run build && npm run smoke",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/cormorant-garamond": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "astro": "^7.4.13",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^24.0.0",
+    "@types/qrcode": "^1.5.6",
+    "@vitest/coverage-v8": "^4.1.10",
+    "cross-env": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-astro": "^1.7.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
+    "rehype-sanitize": "^6.0.0",
+    "sharp": "^0.35.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^4.1.10"
+  }
+}

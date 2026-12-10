@@ -1,0 +1,46 @@
+---
+import BackLink from "./BackLink.astro";
+import { withBase } from "../lib/paths";
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  accent?: string;
+  intro: string;
+  backHref?: string;
+  backLabel?: string;
+}
+
+const base = import.meta.env.BASE_URL;
+const {
+  eyebrow,
+  title,
+  accent,
+  intro,
+  backHref = withBase("/", base),
+  backLabel = "Wróć",
+} = Astro.props;
+---
+
+<header class="page-header grain">
+  <div class="page-header__sun" aria-hidden="true"></div>
+  <div class="shell">
+    <div class="page-header__top">
+      <BackLink href={backHref} label={backLabel} />
+    </div>
+    <p class="eyebrow">
+      <span class="eyebrow__mark" aria-hidden="true"></span>
+      {eyebrow}
+    </p>
+    <h1>
+      {title}
+      {accent && (
+        <>
+          {" "}
+          <i>{accent}</i>
+        </>
+      )}
+    </h1>
+    <p class="page-header__intro">{intro}</p>
+  </div>
+</header>

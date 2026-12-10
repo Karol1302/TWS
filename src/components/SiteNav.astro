@@ -1,0 +1,63 @@
+---
+import { Picture } from "astro:assets";
+import logoTws from "../assets/logo-tws.png";
+import { withBase } from "../lib/paths";
+import { getResolvedSiteConfig, navigation } from "../lib/site";
+
+interface Props {
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const { site: SITE } = await getResolvedSiteConfig();
+const pathname = Astro.url.pathname;
+const base = import.meta.env.BASE_URL;
+
+function isCurrent(href: string): boolean {
+  const full = withBase(href, base);
+  return pathname.startsWith(full);
+}
+---
+
+<header
+  class:list={["site-header", { "is-scrolled": !home }]}
+  data-site-header
+  data-transparent-top={home ? "true" : undefined}
+>
+  <div class="shell site-header__inner">
+    <a class="site-nav__brand" href={base} aria-label={`${SITE.name} — strona główna`}>
+      <span class="site-nav__seal" aria-hidden="true">
+        <Picture
+          src={logoTws}
+          alt=""
+          formats={["avif", "webp"]}
+          fallbackFormat="png"
+          widths={[72, 144]}
+          sizes="36px"
+          loading="eager"
+        />
+      </span>
+      <span class="site-nav__wordmark">
+        <strong>
+          Tradycja <i>w siodle</i>
+        </strong>
+        <small>Beskid Mały</small>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Główna nawigacja">
+      <ul>
+        {navigation.map((item) => (
+          <li class:list={{ "site-nav__desktop-only": item.desktopOnly }}>
+            <a
+              href={withBase(item.href, base)}
+              aria-current={isCurrent(item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>

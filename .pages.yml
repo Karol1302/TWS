@@ -1,0 +1,198 @@
+media:
+  name: post-images
+  label: Zdjęcia aktualności
+  input: src/assets/posts
+  output: ../../assets/posts
+  extensions: [jpg, jpeg, png, webp, avif]
+  categories: [image]
+  rename: safe
+  commit:
+    identity: app
+    templates:
+      create: "content(media): dodaj {filename}"
+      update: "content(media): zaktualizuj {filename}"
+      delete: "content(media): usuń {filename}"
+
+content:
+  - name: posts
+    label: Aktualności i wydarzenia
+    type: collection
+    path: src/content/posts
+    format: yaml-frontmatter
+    subfolders: false
+    filename:
+      template: "{year}-{month}-{day}-{slug}.md"
+      field: false
+    operations:
+      create: true
+      rename: false
+      delete: false
+    view:
+      primary: title
+      fields: [published, kind, publishedAt, category]
+      sort: publishedAt
+      order: desc
+    commit:
+      identity: app
+      templates:
+        create: "content(posts): utwórz {filename}"
+        update: "content(posts): zaktualizuj {filename}"
+    fields:
+      - name: title
+        label: Tytuł
+        type: string
+        required: true
+        options:
+          minlength: 3
+          maxlength: 140
+      - name: slug
+        label: Bezpieczny adres (slug)
+        type: string
+        required: true
+        description: Małe litery, cyfry i łączniki. Bez polskich znaków i spacji.
+        pattern:
+          regex: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          message: Użyj małych liter, cyfr i łączników.
+      - name: kind
+        label: Typ wpisu
+        type: select
+        required: true
+        default: aktualnosc
+        options:
+          values:
+            - value: aktualnosc
+              label: Aktualność / relacja
+            - value: wydarzenie
+              label: Wydarzenie / zaproszenie
+      - name: category
+        label: Kategoria
+        type: string
+        options:
+          maxlength: 60
+      - name: publishedAt
+        label: Data publikacji
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: updatedAt
+        label: Data aktualizacji (opcjonalna)
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: eventDate
+        label: Data wydarzenia (opcjonalna)
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: eventLocation
+        label: Miejsce wydarzenia (opcjonalne)
+        type: string
+        options:
+          maxlength: 160
+      - name: externalUrl
+        label: Link do wydarzenia / zapisów (https://...)
+        type: string
+        pattern:
+          regex: "^$|^https?://.+"
+          message: Podaj adres zaczynający się od https:// lub http://.
+      - name: redirectEnabled
+        label: Włącz przekierowanie /wydarzenia/<slug>/
+        type: boolean
+        default: false
+      - name: ctaLabel
+        label: Napis na przycisku wydarzenia
+        type: string
+        options:
+          maxlength: 80
+      - name: facebookPostUrl
+        label: Link do posta na Facebooku (opcjonalny)
+        type: string
+        pattern:
+          regex: "^$|^https?://.+"
+          message: Podaj adres zaczynający się od https:// lub http://.
+      - name: instagramPostUrl
+        label: Link do posta na Instagramie (opcjonalny)
+        type: string
+        pattern:
+          regex: "^$|^https?://.+"
+          message: Podaj adres zaczynający się od https:// lub http://.
+      - name: summary
+        label: Streszczenie
+        type: text
+        required: true
+        options:
+          minlength: 20
+          maxlength: 360
+      - name: heroImage
+        label: Zdjęcie główne
+        type: image
+        required: true
+        options:
+          media: post-images
+      - name: heroAlt
+        label: Tekst alternatywny zdjęcia głównego
+        type: text
+        required: true
+        options:
+          minlength: 8
+          maxlength: 240
+      - name: heroCaption
+        label: Podpis zdjęcia głównego (opcjonalny)
+        type: text
+        options:
+          maxlength: 300
+      - name: body
+        label: Treść
+        type: rich-text
+        required: true
+      - name: gallery
+        label: Galeria
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "Zdjęcie {index}: {alt}"
+        fields:
+          - name: image
+            label: Zdjęcie
+            type: image
+            required: true
+            options:
+              media: post-images
+          - name: alt
+            label: Tekst alternatywny (opcjonalny)
+            type: text
+            options:
+              maxlength: 240
+          - name: caption
+            label: Podpis (opcjonalny)
+            type: text
+            options:
+              maxlength: 300
+      - name: seoTitle
+        label: Tytuł SEO (opcjonalny)
+        type: string
+        options:
+          maxlength: 70
+      - name: seoDescription
+        label: Opis SEO (opcjonalny)
+        type: text
+        options:
+          maxlength: 170
+      - name: published
+        label: Opublikowany
+        type: boolean
+        default: false
+        description: Nowy wpis jest szkicem. Włącz dopiero po pełnej weryfikacji.
+      - name: featured
+        label: Przypnij na stronie głównej
+        type: boolean
+        default: false
+
+settings:
+  hide: true
+  content:
+    merge: true
+  commit:
+    identity: app

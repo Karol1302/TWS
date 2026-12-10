@@ -1,0 +1,67 @@
+---
+import { withBase } from "../lib/paths";
+import { getResolvedSiteConfig, places } from "../lib/site";
+import SocialLinks from "./SocialLinks.astro";
+
+const base = import.meta.env.BASE_URL;
+const { site: SITE, contact: contactInfo } = await getResolvedSiteConfig();
+---
+
+<footer class="site-footer">
+  <div class="shell">
+    <div class="site-footer__grid">
+      <div>
+        <p class="eyebrow">{SITE.region}</p>
+        <h2>
+          Tradycja <i>w siodle</i>
+        </h2>
+        <p class="site-footer__desc">
+          Beskidzka kronika terenowa — konie, górskie ścieżki i ludzie dbający o pamięć regionu.
+          Spotkajmy się na szlaku i lokalnych wydarzeniach.
+        </p>
+        <SocialLinks />
+      </div>
+      <div class="site-footer__links">
+        <div>
+          <h3>Strony</h3>
+          <ul>
+            <li>
+              <a href={base}>Strona główna</a>
+            </li>
+            <li>
+              <a href={withBase("/aktualnosci/", base)}>Aktualności i wydarzenia</a>
+            </li>
+            <li>
+              <a href={withBase("/o-nas/", base)}>O stowarzyszeniu</a>
+            </li>
+            <li>
+              <a href={withBase("/wsparcie/", base)}>Wesprzyj nas</a>
+            </li>
+            <li>
+              <a href={withBase("/dokumenty/", base)}>Dokumenty</a>
+            </li>
+            <li>
+              <a href={withBase("/kontakt/", base)}>Kontakt</a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3>Kontakt</h3>
+          <p>{contactInfo.region}</p>
+          <p>
+            <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
+          </p>
+          <a class="text-link text-link--light" href={withBase("/kontakt/", base)}>
+            Pełne dane kontaktowe <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__meta">
+      <span>
+        © {new Date().getFullYear()} {SITE.name}
+      </span>
+      <span>{places.join(" · ")}</span>
+    </div>
+  </div>
+</footer>

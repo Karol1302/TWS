@@ -1,0 +1,295 @@
+---
+import "@fontsource-variable/cormorant-garamond/wght.css";
+import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+import "@fontsource-variable/plus-jakarta-sans/wght.css";
+import { ClientRouter } from "astro:transitions";
+import "../styles/global.css";
+import Footer from "../components/Footer.astro";
+import SiteNav from "../components/SiteNav.astro";
+import { withBase } from "../lib/paths";
+import { getResolvedSiteConfig, isIndexingAllowed } from "../lib/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  article?: boolean;
+  home?: boolean;
+  noindex?: boolean;
+  canonicalUrl?: string;
+  redirectTo?: string;
+}
+
+const siteConfig = await getResolvedSiteConfig();
+const SITE = siteConfig.site;
+const allowIndexing = isIndexingAllowed();
+
+const {
+  title,
+  description = SITE.description,
+  image = "/social-card.svg",
+  article = false,
+  home = false,
+  noindex = false,
+  canonicalUrl,
+  redirectTo,
+} = Astro.props;
+const base = import.meta.env.BASE_URL;
+const pageTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} — Beskid Mały`;
+const canonical = canonicalUrl ?? new URL(Astro.url.pathname, Astro.site).toString();
+const socialImage = /^https?:\/\//iu.test(image)
+  ? new URL(image)
+  : new URL(withBase(image, base), Astro.site);
+---
+
+<!doctype html>
+<html lang={SITE.language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {redirectTo && <meta http-equiv="refresh" content={`0;url=${redirectTo}`} />}
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={withBase("/favicon.ico", base)} sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href={withBase("/favicon-32x32.png", base)} />
+    <link rel="icon" type="image/png" sizes="192x192" href={withBase("/icon-192.png", base)} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase("/apple-touch-icon.png", base)} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE.name} — aktualności`}
+      href={withBase("/rss.xml", base)}
+    />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {(!allowIndexing || noindex) && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#1f3327" />
+    <ClientRouter />
+  </head>
+  <body class:list={{ "home-page": home }}>
+    <a class="skip-link" href="#main-content">
+      Przejdź do treści
+    </a>
+    <SiteNav home={home} />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import { buildForestFloodPath } from "../lib/forest-wave";
+      import { applyPolishOrphans } from "../lib/text";
+
+      let layoutController: AbortController | null = null;
+      let revealObserver: IntersectionObserver | null = null;
+
+      const applyTransitionNames = () => {
+        document.querySelectorAll<HTMLElement>("[data-transition-cover]").forEach((el) => {
+          const name = el.dataset.transitionCover;
+          if (name) {
+            el.style.setProperty("view-transition-name", name);
+          }
+        });
+      };
+
+      const initBaseLayout = () => {
+        layoutController?.abort();
+        revealObserver?.disconnect();
+        layoutController = new AbortController();
+        const { signal } = layoutController;
+        applyTransitionNames();
+        applyPolishOrphans(document.getElementById("main-content"));
+
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // 1. Przezroczysty SiteNav na górze strony głównej -> kremowe tło z blur po scrollu
+        const header = document.querySelector<HTMLElement>("[data-site-header]");
+        const syncHeader = () => {
+          if (!header) return;
+          const isTransparentTop = header.dataset.transparentTop === "true";
+          header.classList.toggle("is-scrolled", !isTransparentTop || window.scrollY > 140);
+        };
+        syncHeader();
+
+        // 2. Bezpieczny powrót wyłącznie w obrębie tej samej domeny
+        document.querySelectorAll<HTMLAnchorElement>("[data-safe-back]").forEach((link) => {
+          link.addEventListener(
+            "click",
+            (event) => {
+              if (
+                event.defaultPrevented ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                window.history.length <= 1 ||
+                !document.referrer
+              ) {
+                return;
+              }
+              try {
+                const refUrl = new URL(document.referrer);
+                if (
+                  refUrl.origin === window.location.origin &&
+                  refUrl.href !== window.location.href
+                ) {
+                  event.preventDefault();
+                  window.history.back();
+                }
+              } catch {
+                /* zostaje standardowa nawigacja href */
+              }
+            },
+            { signal },
+          );
+        });
+
+        // 3. Spokojne wejścia IntersectionObserver (GPU: transform + opacity)
+        const revealItems = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+        if (revealItems.length) {
+          if (reducedMotion || !("IntersectionObserver" in window)) {
+            revealItems.forEach((el) => el.classList.add("is-visible"));
+          } else {
+            const observer = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    observer.unobserve(entry.target);
+                  }
+                });
+              },
+              { rootMargin: "0px 0px -6% 0px", threshold: 0.06 },
+            );
+            revealObserver = observer;
+            revealItems.forEach((el) => {
+              const rect = el.getBoundingClientRect();
+              if (rect.top < window.innerHeight * 0.92) {
+                el.classList.add("is-visible");
+              } else {
+                el.classList.add("reveal-ready");
+                observer.observe(el);
+              }
+            });
+          }
+        }
+
+        // 4. Wspólna pętla animacji przy scrollu (parallax hero + Route 66 wave + scroll-zoom)
+        const parallaxItems = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
+        const heroPanorama = document.querySelector<HTMLElement>("[data-parallax-hero]");
+        const forestTracks = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-forest-transition]"),
+        ).map((track) => {
+          const flood = track.querySelector<HTMLElement>("[data-forest-flood]");
+          const clipId = track.dataset.forestClip;
+          if (flood && clipId && !reducedMotion) {
+            flood.style.setProperty("clip-path", `url(#${clipId})`);
+            flood.style.setProperty("-webkit-clip-path", `url(#${clipId})`);
+          }
+          return {
+            track,
+            path: track.querySelector<SVGPathElement>("[data-forest-flood-path]"),
+            panel: track.querySelector<HTMLElement>("[data-forest-panel]"),
+          };
+        });
+        const scrollZoomItems = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-scroll-zoom]"),
+        );
+
+        const syncScrollEffects = () => {
+          syncHeader();
+
+          // A. Przejścia Route 66 (fala lasu zalewająca tekst)
+          for (const { track, path, panel } of forestTracks) {
+            if (!path) continue;
+            if (reducedMotion) {
+              path.setAttribute("d", buildForestFloodPath(1));
+              panel?.style.removeProperty("transform");
+            } else {
+              const rect = track.getBoundingClientRect();
+              const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+              const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+              path.setAttribute("d", buildForestFloodPath(progress));
+
+              if (panel) {
+                const panelPhase = Math.max(0, Math.min(1, (progress - 0.34) / 0.5));
+                const offset = ((1 - panelPhase) * 32).toFixed(1);
+                panel.style.transform = `translate3d(0, ${offset}px, 0)`;
+              }
+            }
+          }
+
+          // B. Delikatny scroll-zoom obrazów (--scroll-scale: 1.00 -> 1.07)
+          if (scrollZoomItems.length) {
+            if (reducedMotion) {
+              scrollZoomItems.forEach((el) => el.style.setProperty("--scroll-scale", "1"));
+            } else {
+              const vh = window.innerHeight || 1;
+              scrollZoomItems.forEach((el) => {
+                const rect = el.getBoundingClientRect();
+                if (rect.bottom < -40 || rect.top > vh + 40) return;
+                const ratio = Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height)));
+                const scale = (1 + ratio * 0.07).toFixed(4);
+                el.style.setProperty("--scroll-scale", scale);
+              });
+            }
+          }
+
+          // C. Paralaksa gór i pieczęci w hero (wyłącznie desktop)
+          if ((parallaxItems.length || heroPanorama) && !reducedMotion) {
+            if (!window.matchMedia("(min-width: 901px)").matches) {
+              parallaxItems.forEach((el) => el.style.removeProperty("transform"));
+              heroPanorama?.style.removeProperty("transform");
+            } else {
+              const scrollY = Math.min(window.scrollY, 1200);
+              if (heroPanorama) {
+                const progress = scrollY / 1200;
+                const y = (scrollY * -0.05).toFixed(1);
+                const scale = (1 + progress * 0.065).toFixed(4);
+                heroPanorama.style.transform = `translate3d(0, ${y}px, 0) scale(${scale})`;
+              }
+              parallaxItems.forEach((el) => {
+                const speed = Number(el.dataset.parallax ?? "0");
+                const rotate = el.dataset.parallaxRotate;
+                const y = (scrollY * speed).toFixed(1);
+                el.style.transform = rotate
+                  ? `translate3d(0, ${y}px, 0) rotate(${rotate}deg)`
+                  : `translate3d(0, ${y}px, 0)`;
+              });
+            }
+          }
+        };
+
+        syncScrollEffects();
+
+        let ticking = false;
+        const scheduleScrollSync = () => {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(() => {
+              ticking = false;
+              syncScrollEffects();
+            });
+          }
+        };
+
+        window.addEventListener("scroll", scheduleScrollSync, { passive: true, signal });
+        window.addEventListener("resize", scheduleScrollSync, { passive: true, signal });
+        window.addEventListener("hashchange", syncScrollEffects, { passive: true, signal });
+      };
+
+      document.addEventListener("astro:after-swap", applyTransitionNames);
+      document.addEventListener("astro:page-load", initBaseLayout);
+      document.addEventListener("astro:before-preparation", () => {
+        layoutController?.abort();
+        revealObserver?.disconnect();
+      });
+    </script>
+  </body>
+</html>

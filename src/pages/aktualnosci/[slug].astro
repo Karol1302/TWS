@@ -1,0 +1,137 @@
+---
+import { getImage } from "astro:assets";
+import { render } from "astro:content";
+import ArticleMedia from "../../components/ArticleMedia.astro";
+import BackLink from "../../components/BackLink.astro";
+import Icon from "../../components/Icon.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { isPastEventDate } from "../../lib/content-utils";
+import { safeExternalUrl, withBase } from "../../lib/paths";
+import {
+  buildSanityImageUrl,
+  formatDate,
+  getPublishedPosts,
+  isRemoteMedia,
+  isSanityPost,
+  readingTime,
+  type Post,
+} from "../../lib/posts";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ params: { slug: post.data.slug }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const sanityEntry = isSanityPost(post);
+const localRendered = sanityEntry ? null : await render(post);
+const Content = localRendered?.Content;
+const ogImageSrc = isRemoteMedia(post.data.heroImage)
+  ? buildSanityImageUrl(post.data.heroImage.src, { width: 1200, height: 630, fit: "crop" })
+  : (
+      await getImage({
+        src: post.data.heroImage,
+        width: 1200,
+        height: 630,
+        fit: "cover",
+        format: "webp",
+        quality: 86,
+      })
+    ).src;
+const title = post.data.seoTitle ?? post.data.title;
+const description = post.data.seoDescription ?? post.data.summary;
+const externalUrl = safeExternalUrl(post.data.externalUrl);
+const redirectUrl =
+  post.data.redirectEnabled && externalUrl
+    ? withBase(`/wydarzenia/${post.data.slug}/`, base)
+    : externalUrl;
+const facebookPostUrl = safeExternalUrl(post.data.facebookPostUrl);
+const instagramPostUrl = safeExternalUrl(post.data.instagramPostUrl);
+const isEvent = post.data.kind === "wydarzenie";
+const isPastEvent = isEvent && isPastEventDate(post.data.eventDate);
+const showCategory = Boolean(
+  post.data.category && !(isEvent && post.data.category.toLowerCase() === "wydarzenie"),
+);
+const authorName = "authorName" in post.data ? post.data.authorName : undefined;
+const trailLocation = "trailLocation" in post.data ? post.data.trailLocation : undefined;
+const trailDistance = "trailDistance" in post.data ? post.data.trailDistance : undefined;
+---
+
+<BaseLayout title={title} description={description} image={ogImageSrc} article>
+  <article class="article">
+    <header class="article-header">
+      <div class="shell article-header__inner">
+        <BackLink href={withBase("/aktualnosci/", base)} label="Wróć do aktualności" />
+        <div class="article-header__tags">
+          {post.data.featured && <span class="badge badge--pennant">Przypięte</span>}
+          {isEvent && <span class="badge badge--event">Wydarzenie</span>}
+          {isPastEvent && <span class="badge badge--past">Zakończone</span>}
+          {showCategory && <span class="badge">{post.data.category}</span>}
+        </div>
+        <h1>{post.data.title}</h1>
+        <p class="article-header__summary">{post.data.summary}</p>
+        <div class="article-header__meta">
+          <time datetime={post.data.publishedAt.toISOString()}>
+            Opublikowano: {formatDate(post.data.publishedAt)}
+          </time>
+          {post.data.updatedAt && <span>Aktualizacja: {formatDate(post.data.updatedAt)}</span>}
+          {isEvent && post.data.eventDate && <span>Termin: {formatDate(post.data.eventDate)}</span>}
+          {isEvent && post.data.eventLocation && <span>Miejsce: {post.data.eventLocation}</span>}
+          {authorName && <span>Autor: {authorName}</span>}
+          {trailLocation && <span>Trasa: {trailLocation}</span>}
+          {trailDistance && <span>Dystans: {trailDistance}</span>}
+          <span>{readingTime(post.body ?? "")} min czytania</span>
+        </div>
+        {(redirectUrl || facebookPostUrl || instagramPostUrl) && (
+          <div class="article-header__links">
+            {redirectUrl && (
+              <a
+                class="button-link button-link--light"
+                href={redirectUrl}
+                target={post.data.redirectEnabled ? undefined : "_blank"}
+                rel={post.data.redirectEnabled ? undefined : "noopener noreferrer"}
+              >
+                <Icon name={isEvent ? "calendar" : "external"} size={16} />
+                {post.data.ctaLabel ?? "Przejdź do zaproszenia"}
+              </a>
+            )}
+            {facebookPostUrl && (
+              <a
+                class="chip-link chip-link--on-dark"
+                href={facebookPostUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Post na Facebooku <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {instagramPostUrl && (
+              <a
+                class="chip-link chip-link--on-dark"
+                href={instagramPostUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Post na Instagramie <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </header>
+    <ArticleMedia
+      title={post.data.title}
+      slug={post.data.slug}
+      hero={{ image: post.data.heroImage, alt: post.data.heroAlt, caption: post.data.heroCaption }}
+      gallery={post.data.gallery}
+    >
+      <div class="article-body">
+        {sanityEntry ? <Fragment set:html={post.bodyHtml} /> : Content && <Content />}
+      </div>
+    </ArticleMedia>
+  </article>
+</BaseLayout>

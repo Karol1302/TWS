@@ -1,0 +1,75 @@
+---
+import { Picture } from "astro:assets";
+import uniform from "../assets/texture-uniform.jpg";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../lib/paths";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="O stowarzyszeniu"
+  description="Kim jesteśmy, jakie wartości łączą nasze stowarzyszenie i czym zajmujemy się w Beskidzie Małym."
+>
+  <PageHeader
+    eyebrow="stowarzyszenie"
+    title="Pamięć miejsca"
+    accent="w ruchu"
+    intro="Stowarzyszenie Tradycja w Siodle zrzesza miłośników koni, górskich szlaków oraz lokalnego dziedzictwa Beskidu Małego."
+  />
+  <section class="section">
+    <div class="shell prose-grid">
+      <div class="prose-block">
+        <p class="eyebrow">Nasza misja</p>
+        <h2>Blisko koni, gór i ludzi</h2>
+        <p class="lead">
+          Działamy w rejonie gminy Andrychów i Beskidu Małego. Organizujemy wspólne wyjazdy w teren,
+          spotkania historyczne i otwarte inicjatywy dla mieszkańców.
+        </p>
+        <p>
+          Ważna jest dla nas przyjazna atmosfera, szacunek do koni i zachowanie opowieści o dawnych
+          zwyczajach, które kształtowały te doliny. Chętnie witamy zarówno doświadczonych jeźdźców,
+          jak i sympatyków górskiej historii.
+        </p>
+        <a class="text-link" href={withBase("/dokumenty/", base)}>
+          Zobacz dokumenty stowarzyszenia <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+      <figure class="editorial-image" data-scroll-zoom>
+        <Picture
+          src={uniform}
+          alt="Zbliżenie na tkaninę tradycyjnego umundurowania jeździeckiego"
+          formats={["avif", "webp"]}
+          fallbackFormat="webp"
+          widths={[480, 720, 960]}
+          sizes="(max-width: 900px) 92vw, 520px"
+          loading="eager"
+        />
+        <figcaption>
+          Dbałość o historyczny detal i rzemiosło towarzyszy nam na każdym kroku.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="section section--tinted">
+    <div class="shell principles">
+      <div>
+        <span>Tradycja</span>
+        <h3>Lokalna pamięć</h3>
+        <p>Pielęgnujemy wiedzę o dawnych obyczajach, szlakach i historii naszych okolic.</p>
+      </div>
+      <div>
+        <span>Jeździectwo</span>
+        <h3>Konie i szlak</h3>
+        <p>Stawiamy na odpowiedzialną opiekę nad końmi i spokojną jazdę w górskim terenie.</p>
+      </div>
+      <div>
+        <span>Wspólnota</span>
+        <h3>Otwarte drzwi</h3>
+        <p>Tworzymy przyjazne miejsce spotkań, rajdów i współpracy dla mieszkańców okolic.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

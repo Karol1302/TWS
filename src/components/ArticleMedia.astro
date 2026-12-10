@@ -1,0 +1,338 @@
+---
+import { getImage, Picture } from "astro:assets";
+import { buildSanityImageUrl, getOrientation, isRemoteMedia, type PostMedia } from "../lib/posts";
+
+type MediaItem = { image: PostMedia; alt?: string | undefined; caption?: string | undefined };
+interface Props {
+  title: string;
+  slug?: string;
+  hero: MediaItem & { alt: string };
+  gallery: MediaItem[];
+}
+const { title, slug = "wpis", hero, gallery } = Astro.props;
+const heroCaptionText = hero.caption?.trim() || hero.alt?.trim();
+const normalizedGallery = gallery.map((item, index) => ({
+  ...item,
+  resolvedAlt: item.alt?.trim() || `${title} — fotografia ${index + 1}`,
+}));
+const allItems = [{ ...hero, resolvedAlt: hero.alt }, ...normalizedGallery];
+const fullImages = await Promise.all(
+  allItems.map(async (item) => {
+    if (isRemoteMedia(item.image)) {
+      return {
+        src: buildSanityImageUrl(item.image.src, { width: Math.min(2400, item.image.width) }),
+      };
+    }
+    return getImage({
+      src: item.image,
+      width: Math.min(2400, item.image.width),
+      format: "webp",
+      quality: 88,
+    });
+  }),
+);
+---
+
+<div class="article-media" data-lightbox-root>
+  <figure class="article-hero" data-transition-cover={`post-cover-${slug}`}>
+    <button
+      type="button"
+      class="media-button"
+      data-scroll-zoom
+      data-lightbox-index="0"
+      data-full={fullImages[0]?.src}
+      data-alt={hero.alt}
+      data-caption={hero.caption?.trim() || hero.alt}
+      aria-label="Otwórz zdjęcie główne w pełnym ekranie"
+    >
+      {isRemoteMedia(hero.image) ? (
+        <img
+          src={hero.image.src}
+          alt={hero.alt}
+          width={hero.image.width}
+          height={hero.image.height}
+          loading="eager"
+          decoding="async"
+        />
+      ) : (
+        <Picture
+          src={hero.image}
+          alt={hero.alt}
+          formats={["avif", "webp"]}
+          fallbackFormat="webp"
+          widths={[720, 1080, 1440, 1920]}
+          sizes="(max-width: 900px) 100vw, 1180px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      )}
+      <span class="media-button__hint">
+        Powiększ <span aria-hidden="true">↗</span>
+      </span>
+    </button>
+    {heroCaptionText && <figcaption>{heroCaptionText}</figcaption>}
+  </figure>
+
+  <slot />
+
+  {normalizedGallery.length > 0 && (
+    <section class="gallery" aria-labelledby="gallery-title">
+      <div class="gallery__heading">
+        <p id="gallery-title" class="eyebrow">
+          Galeria ({normalizedGallery.length})
+        </p>
+      </div>
+      <div class="gallery__grid">
+        {normalizedGallery.map((item, index) => {
+          const orientation = getOrientation(item.image);
+          return (
+            <figure class:list={["gallery__item", `gallery__item--${orientation}`]}>
+              <button
+                type="button"
+                class="media-button"
+                data-scroll-zoom
+                data-lightbox-index={index + 1}
+                data-full={fullImages[index + 1]?.src}
+                data-alt={item.resolvedAlt}
+                data-caption={item.caption?.trim() || item.resolvedAlt}
+                aria-label={`Otwórz zdjęcie ${index + 1} z ${normalizedGallery.length} w pełnym ekranie`}
+              >
+                {isRemoteMedia(item.image) ? (
+                  <img
+                    src={item.image.src}
+                    alt={item.resolvedAlt}
+                    width={item.image.width}
+                    height={item.image.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <Picture
+                    src={item.image}
+                    alt={item.resolvedAlt}
+                    formats={["avif", "webp"]}
+                    fallbackFormat="webp"
+                    widths={[480, 720, 1080, 1440]}
+                    sizes={
+                      orientation === "portrait"
+                        ? "(max-width: 720px) 86vw, 520px"
+                        : "(max-width: 720px) 92vw, 920px"
+                    }
+                    loading="lazy"
+                  />
+                )}
+                <span class="media-button__hint">
+                  Powiększ <span aria-hidden="true">↗</span>
+                </span>
+              </button>
+              {item.caption && <figcaption>{item.caption}</figcaption>}
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Podgląd zdjęcia" hidden>
+    <div class="lightbox__backdrop" data-lightbox-close></div>
+    <div class="lightbox__stage">
+      <button
+        class="lightbox__close"
+        type="button"
+        data-lightbox-close
+        aria-label="Zamknij galerię"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <button
+        class="lightbox__nav lightbox__nav--prev"
+        type="button"
+        data-lightbox-prev
+        aria-label="Poprzednie zdjęcie"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+      <figure>
+        <img alt="" />
+        <figcaption>
+          <span data-lightbox-count></span>
+          <span data-lightbox-caption></span>
+        </figcaption>
+      </figure>
+      <button
+        class="lightbox__nav lightbox__nav--next"
+        type="button"
+        data-lightbox-next
+        aria-label="Następne zdjęcie"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let lightboxController: AbortController | null = null;
+
+  const initLightbox = () => {
+    lightboxController?.abort();
+    document.body.classList.remove("lightbox-open");
+    document.querySelectorAll("body > .lightbox").forEach((el) => el.remove());
+    lightboxController = new AbortController();
+    const { signal } = lightboxController;
+
+    document.querySelectorAll<HTMLElement>("[data-lightbox-root]").forEach((root) => {
+      const triggers = Array.from(
+        root.querySelectorAll<HTMLButtonElement>("[data-lightbox-index]"),
+      );
+      const modal = root.querySelector<HTMLElement>(".lightbox");
+      const image = modal?.querySelector<HTMLImageElement>("figure img");
+      const caption = modal?.querySelector<HTMLElement>("[data-lightbox-caption]");
+      const count = modal?.querySelector<HTMLElement>("[data-lightbox-count]");
+      const closeButton = modal?.querySelector<HTMLButtonElement>(".lightbox__close");
+      const prevButton = modal?.querySelector<HTMLButtonElement>("[data-lightbox-prev]");
+      const nextButton = modal?.querySelector<HTMLButtonElement>("[data-lightbox-next]");
+      if (!modal || !image || !caption || !count || !closeButton || !prevButton || !nextButton)
+        return;
+
+      if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+      }
+
+      let current = 0;
+      let previousFocus: HTMLElement | null = null;
+      let startX = 0;
+      let startY = 0;
+
+      const preloadNeighbor = (index: number) => {
+        const trigger = triggers[(index + triggers.length) % triggers.length];
+        if (trigger?.dataset.full) new Image().src = trigger.dataset.full;
+      };
+
+      const show = (index: number) => {
+        current = (index + triggers.length) % triggers.length;
+        const trigger = triggers[current];
+        if (!trigger?.dataset.full) return;
+        image.src = trigger.dataset.full;
+        image.alt = trigger.dataset.alt ?? "";
+        caption.textContent = trigger.dataset.caption ?? "";
+        count.textContent = `${current + 1} / ${triggers.length}`;
+        const single = triggers.length < 2;
+        prevButton.hidden = single;
+        nextButton.hidden = single;
+        preloadNeighbor(current - 1);
+        preloadNeighbor(current + 1);
+      };
+
+      const open = (index: number) => {
+        previousFocus =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        show(index);
+        modal.hidden = false;
+        document.body.classList.add("lightbox-open");
+        closeButton.focus();
+      };
+
+      const close = () => {
+        if (modal.hidden) return;
+        modal.hidden = true;
+        document.body.classList.remove("lightbox-open");
+        image.removeAttribute("src");
+        previousFocus?.focus();
+      };
+
+      triggers.forEach((trigger, index) =>
+        trigger.addEventListener("click", () => open(index), { signal }),
+      );
+      modal
+        .querySelectorAll<HTMLElement>("[data-lightbox-close]")
+        .forEach((button) => button.addEventListener("click", close, { signal }));
+      prevButton.addEventListener("click", () => show(current - 1), { signal });
+      nextButton.addEventListener("click", () => show(current + 1), { signal });
+
+      modal.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Escape") close();
+          if (event.key === "ArrowLeft") show(current - 1);
+          if (event.key === "ArrowRight") show(current + 1);
+          if (event.key !== "Tab") return;
+          const focusable = Array.from(modal.querySelectorAll<HTMLElement>("button:not([hidden])"));
+          const first = focusable[0];
+          const last = focusable.at(-1);
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        },
+        { signal },
+      );
+
+      modal.addEventListener(
+        "pointerdown",
+        (event) => {
+          startX = event.clientX;
+          startY = event.clientY;
+        },
+        { signal },
+      );
+      modal.addEventListener(
+        "pointerup",
+        (event) => {
+          const deltaX = event.clientX - startX;
+          const deltaY = event.clientY - startY;
+          if (Math.abs(deltaX) > 52 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+            show(current + (deltaX < 0 ? 1 : -1));
+          }
+        },
+        { signal },
+      );
+    });
+  };
+
+  document.addEventListener("astro:page-load", initLightbox);
+  document.addEventListener("astro:before-preparation", () => {
+    lightboxController?.abort();
+    document.body.classList.remove("lightbox-open");
+    document.querySelectorAll("body > .lightbox").forEach((el) => el.remove());
+  });
+</script>

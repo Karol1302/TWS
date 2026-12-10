@@ -1,0 +1,172 @@
+---
+import { Picture } from "astro:assets";
+import { isPastEventDate } from "../lib/content-utils";
+import { safeExternalUrl, withBase } from "../lib/paths";
+import type { Post } from "../lib/posts";
+import { formatDate, isRemoteMedia, readingTime } from "../lib/posts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  post: Post;
+  priority?: boolean;
+  lead?: boolean;
+  variant?: "default" | "carousel";
+}
+const { post, priority = false, lead = false, variant = "default" } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const articleHref = withBase(`/aktualnosci/${post.data.slug}/`, base);
+const externalHref = safeExternalUrl(post.data.externalUrl);
+const redirectHref =
+  post.data.redirectEnabled && externalHref
+    ? withBase(`/wydarzenia/${post.data.slug}/`, base)
+    : undefined;
+const isEvent = post.data.kind === "wydarzenie";
+const isPastEvent = isEvent && isPastEventDate(post.data.eventDate);
+const showCategory = Boolean(
+  post.data.category && !(isEvent && post.data.category.toLowerCase() === "wydarzenie"),
+);
+const resolvedCategory = post.data.category ?? (isEvent ? "Wydarzenie" : "Aktualność");
+const searchText = `${post.data.title} ${post.data.summary} ${resolvedCategory}`.toLowerCase();
+---
+
+<article
+  class:list={[
+    "post-card",
+    { "post-card--lead": lead, "post-card--carousel": variant === "carousel" },
+  ]}
+  data-post-kind={post.data.kind}
+  data-post-category={resolvedCategory}
+  data-post-search={searchText}
+  data-reveal
+>
+  {variant === "carousel" ? (
+    <div
+      class="post-card__poster"
+      data-transition-cover={`post-cover-${post.data.slug}`}
+      data-scroll-zoom
+    >
+      {isRemoteMedia(post.data.heroImage) ? (
+        <img
+          src={post.data.heroImage.src}
+          alt=""
+          width={post.data.heroImage.width}
+          height={post.data.heroImage.height}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+        />
+      ) : (
+        <Picture
+          src={post.data.heroImage}
+          alt=""
+          formats={["avif", "webp"]}
+          fallbackFormat="webp"
+          widths={[480, 720, 960]}
+          sizes="(max-width: 720px) 80vw, 360px"
+          loading={priority ? "eager" : "lazy"}
+          fetchpriority={priority ? "high" : "auto"}
+        />
+      )}
+      <div class="post-card__scrim" aria-hidden="true"></div>
+      <span class="post-card__badges">
+        {post.data.featured && <em class="badge badge--pennant">Przypięte</em>}
+        {isEvent && <em class="badge badge--event">Wydarzenie</em>}
+        {isPastEvent && <em class="badge badge--past">Zakończone</em>}
+        {showCategory && <em class="badge">{post.data.category}</em>}
+      </span>
+      <div class="post-card__overlay">
+        <div class="post-card__plaque">
+          <div class="post-card__meta">
+            <time datetime={(post.data.eventDate ?? post.data.publishedAt).toISOString()}>
+              {isEvent && post.data.eventDate
+                ? `Termin: ${formatDate(post.data.eventDate)}`
+                : formatDate(post.data.publishedAt)}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span>
+              {isEvent && post.data.eventLocation
+                ? post.data.eventLocation
+                : `${readingTime(post.body ?? "")} min`}
+            </span>
+          </div>
+          <h3>
+            <a class="post-card__cover-link" href={articleHref}>
+              {post.data.title}
+            </a>
+          </h3>
+          <span class="post-card__cta" aria-hidden="true">
+            Czytaj dalej <Icon name="arrow-right" size={15} />
+          </span>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <>
+      <div
+        class="post-card__image"
+        data-transition-cover={`post-cover-${post.data.slug}`}
+        data-scroll-zoom
+      >
+        {isRemoteMedia(post.data.heroImage) ? (
+          <img
+            src={post.data.heroImage.src}
+            alt=""
+            width={post.data.heroImage.width}
+            height={post.data.heroImage.height}
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+          />
+        ) : (
+          <Picture
+            src={post.data.heroImage}
+            alt=""
+            formats={["avif", "webp"]}
+            fallbackFormat="webp"
+            widths={lead ? [640, 960, 1280] : [480, 720, 960]}
+            sizes={lead ? "(max-width: 900px) 92vw, 560px" : "(max-width: 720px) 88vw, 440px"}
+            loading={priority ? "eager" : "lazy"}
+            fetchpriority={priority ? "high" : "auto"}
+          />
+        )}
+        <span class="post-card__badges">
+          {post.data.featured && <em class="badge badge--pennant">Przypięte</em>}
+          {isEvent && <em class="badge badge--event">Wydarzenie</em>}
+          {isPastEvent && <em class="badge badge--past">Zakończone</em>}
+          {showCategory && <em class="badge">{post.data.category}</em>}
+          {!isEvent && !showCategory && <em class="badge">Aktualność</em>}
+        </span>
+      </div>
+      <div class="post-card__body">
+        <div class="post-card__meta">
+          <time datetime={(post.data.eventDate ?? post.data.publishedAt).toISOString()}>
+            {isEvent && post.data.eventDate
+              ? `Termin: ${formatDate(post.data.eventDate)}`
+              : formatDate(post.data.publishedAt)}
+          </time>
+          <span aria-hidden="true">·</span>
+          <span>
+            {isEvent && post.data.eventLocation
+              ? post.data.eventLocation
+              : `${readingTime(post.body ?? "")} min czytania`}
+          </span>
+        </div>
+        <h3>
+          <a class="post-card__cover-link" href={articleHref}>
+            {post.data.title}
+          </a>
+        </h3>
+        <p>{post.data.summary}</p>
+        <div class="post-card__actions">
+          <span class="post-card__cta" aria-hidden="true">
+            Czytaj dalej <Icon name="arrow-right" size={16} />
+          </span>
+          {redirectHref && (
+            <a class="chip-link" href={redirectHref}>
+              <Icon name="calendar" size={15} />
+              {post.data.ctaLabel ?? "Przejdź do zaproszenia"}
+            </a>
+          )}
+        </div>
+      </div>
+    </>
+  )}
+</article>

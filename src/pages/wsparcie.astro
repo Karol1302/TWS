@@ -1,0 +1,307 @@
+---
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../lib/paths";
+import { getResolvedSiteConfig, supportTaxDemo } from "../lib/site";
+
+const base = import.meta.env.BASE_URL;
+const {
+  primarySupport: primaryChannel,
+  contact: contactInfo,
+  site: SITE,
+} = await getResolvedSiteConfig();
+
+const transferExamples = [
+  {
+    label: "Opieka nad końmi i działalność statutowa",
+    title: "Darowizna na cele statutowe — Tradycja w Siodle",
+  },
+  {
+    label: "Organizacja rajdów i utrzymanie szlaków",
+    title: "Wsparcie rajdów i szlaków — Tradycja w Siodle",
+  },
+  {
+    label: "Kronika i archiwum regionu",
+    title: "Kronika i archiwum — Tradycja w Siodle",
+  },
+];
+---
+
+<BaseLayout
+  title="Wesprzyj nas"
+  description="Klasyczne formy wsparcia stowarzyszenia Tradycja w Siodle — przelew tradycyjny, 1,5% podatku, pomoc rzeczowa i wolontariat."
+>
+  <PageHeader
+    eyebrow="wsparcie stowarzyszenia"
+    title="Pomoc, która"
+    accent="ma sens"
+    intro="Działamy społecznie w Beskidzie Małym. Każda wpłata i zaangażowanie wspierają opiekę nad końmi, otwarte rajdy oraz kronikę naszego regionu."
+  />
+
+  <section class="section chronicle-page chronicle-page--bright">
+    <div class="shell">
+      <p class="support-demo-note" role="note">
+        <strong>Dane demonstracyjne:</strong> poniższe numery rachunku, KRS i NIP są przykładowe i
+        zostaną zastąpione docelowymi danymi stowarzyszenia po zakończeniu rejestracji.
+      </p>
+
+      <p class="sr-only" aria-live="polite" data-copy-live></p>
+
+      <div class="support-ngo-grid">
+        <article class="support-card support-card--primary" data-reveal>
+          <p class="eyebrow">
+            <span class="eyebrow__mark" aria-hidden="true"></span>
+            01 · przelew tradycyjny
+          </p>
+          <h2>Wsparcie stowarzyszenia</h2>
+          <p class="support-card__lead">
+            Najprostsza forma pomocy — jednorazowa lub regularna darowizna przelewem bankowym albo
+            pocztowym.
+          </p>
+
+          <div class="support-field">
+            <span class="support-field__label">Odbiorca</span>
+            <p class="support-field__value">{primaryChannel.recipient}</p>
+          </div>
+
+          <div class="support-account-box">
+            <div>
+              <span class="support-field__label">Numer rachunku (demo)</span>
+              <code class="support-account-number">{primaryChannel.account}</code>
+            </div>
+            <button
+              type="button"
+              class="button-link support-copy-primary"
+              data-copy-btn
+              data-copy-text={primaryChannel.account.replace(/\s+/gu, "")}
+              data-default-label="Kopiuj numer"
+            >
+              <Icon name="copy" size={16} />
+              <span>Kopiuj numer</span>
+            </button>
+          </div>
+
+          <div class="support-titles">
+            <span class="support-field__label">
+              Jak opisać przelew — kliknij, aby skopiować tytuł
+            </span>
+            <p class="support-titles__hint">
+              Wpisanie jednego z poniższych tytułów ułatwia przypisanie darowizny do wybranego celu:
+            </p>
+            <div class="support-title-chips">
+              {transferExamples.map((example) => (
+                <button
+                  type="button"
+                  class="support-title-chip"
+                  data-copy-btn
+                  data-copy-text={example.title}
+                  data-default-label={example.title}
+                >
+                  <small>{example.label}</small>
+                  <strong>
+                    <span>{example.title}</span>
+                    <Icon name="copy" size={14} />
+                  </strong>
+                </button>
+              ))}
+            </div>
+          </div>
+        </article>
+
+        <aside class="support-card support-card--soft" data-reveal>
+          <p class="eyebrow">
+            <span class="eyebrow__mark" aria-hidden="true"></span>
+            na co trafiają środki
+          </p>
+          <h3>Przejrzyste przeznaczenie</h3>
+          <ul class="support-impact-list">
+            <li>
+              <strong>Opieka i dobrostan koni</strong>
+              <span>Koszty utrzymania, paszy, opieki weterynaryjnej oraz bezpiecznego rzędu.</span>
+            </li>
+            <li>
+              <strong>Otwarte rajdy i spotkania</strong>
+              <span>Przygotowanie tras w Beskidzie Małym, zabezpieczenie wyjazdów i ognisk.</span>
+            </li>
+            <li>
+              <strong>Kronika i archiwum regionu</strong>
+              <span>
+                Zbieranie wspomnień mieszkańców, digitalizacja dawnych fotografii i opisy miejsc.
+              </span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section chronicle-page chronicle-page--linen">
+    <div class="shell">
+      <div class="support-card support-card--tax" data-reveal>
+        <div class="support-tax-layout">
+          <div class="support-tax-copy">
+            <p class="eyebrow">
+              <span class="eyebrow__mark" aria-hidden="true"></span>
+              02 · 1,5% podatku
+            </p>
+            <h2>Przekaż 1,5% podatku przy rozliczeniu PIT</h2>
+            <p class="support-card__lead">
+              Bez żadnych dodatkowych kosztów możesz wskazać organizację pożytku publicznego w
+              rocznym zeznaniu podatkowym.
+            </p>
+
+            <ol class="support-tax-steps">
+              <li>
+                <strong>Otwórz swój PIT</strong> (w Twój e-PIT lub programie księgowym) i przejdź do
+                sekcji przekazania 1,5% podatku na rzecz OPP.
+              </li>
+              <li>
+                <strong>Wpisz numer KRS i cel szczegółowy</strong> z ramki obok, aby środki
+                wspierały opiekę nad końmi i działania w Beskidzie Małym.
+              </li>
+            </ol>
+
+            <p class="support-tax-note">
+              Adnotacja: prezentowany KRS oraz NIP ({SITE.name} · {supportTaxDemo.nip}) są danymi
+              demonstracyjnymi do podmiany po zakończeniu rejestracji OPP.
+            </p>
+          </div>
+
+          <div class="support-tax-box">
+            <div class="support-krs-panel">
+              <span class="support-field__label">Numer KRS (demo)</span>
+              <div class="support-krs-row">
+                <code class="support-krs-number">{supportTaxDemo.krs}</code>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy-btn
+                  data-copy-text={supportTaxDemo.krs}
+                  data-default-label="Kopiuj KRS"
+                >
+                  <Icon name="copy" size={14} />
+                  <span>Kopiuj KRS</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="support-krs-panel">
+              <span class="support-field__label">Cel szczegółowy 1,5%</span>
+              <div class="support-krs-row">
+                <span class="support-field__value">{supportTaxDemo.specificGoal}</span>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy-btn
+                  data-copy-text={supportTaxDemo.specificGoal}
+                  data-default-label="Kopiuj cel"
+                >
+                  <Icon name="copy" size={14} />
+                  <span>Kopiuj cel</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section chronicle-page chronicle-page--bright">
+    <div class="shell support-ngo-grid" data-reveal>
+      <article class="support-card">
+        <p class="eyebrow">
+          <span class="eyebrow__mark" aria-hidden="true"></span>
+          03 · inne formy wsparcia
+        </p>
+        <h2>Pomoc rzeczowa i wolontariat</h2>
+        <p class="support-card__lead">
+          W stowarzyszeniu równie cenna jak wpłata jest para rąk do pomocy podczas spotkań oraz
+          wsparcie materiałowe w terenie.
+        </p>
+        <ul class="support-impact-list">
+          <li>
+            <strong>Wolontariat na szlaku i wydarzeniach</strong>
+            <span>Pomoc przy organizacji rajdów, postojów, ognisk i punktów spotkań.</span>
+          </li>
+          <li>
+            <strong>Wsparcie rzeczowe i stajenne</strong>
+            <span>Pasza, elementy rzędu jeździeckiego oraz materiały techniczne na trasę.</span>
+          </li>
+          <li>
+            <strong>Kronika i dokumentacja regionu</strong>
+            <span>Udostępnianie starych fotografii, opowieści o przysiółkach i fotorelacje.</span>
+          </li>
+        </ul>
+      </article>
+
+      <aside class="support-card support-card--soft" aria-labelledby="support-notice-title">
+        <p class="eyebrow">Kontakt w sprawie pomocy</p>
+        <h3 id="support-notice-title">Porozmawiajmy o współpracy</h3>
+        <p class="support-card__lead">
+          Chcesz przekazać wsparcie rzeczowe albo dołączyć jako wolontariusz przy najbliższym
+          rajdzie? Napisz do nas bezpośrednio:
+        </p>
+        <p class="support-contact-mail">
+          <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
+        </p>
+        <SocialLinks />
+        <a class="button-link button-link--subtle" href={withBase("/kontakt/", base)}>
+          <Icon name="mail" size={16} />
+          Przejdź do kontaktu
+        </a>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  let copyController: AbortController | null = null;
+
+  const initCopyButtons = () => {
+    copyController?.abort();
+    copyController = new AbortController();
+    const { signal } = copyController;
+
+    const live = document.querySelector<HTMLElement>("[data-copy-live]");
+    document.querySelectorAll<HTMLButtonElement>("[data-copy-btn]").forEach((button) => {
+      button.addEventListener(
+        "click",
+        async () => {
+          const value = button.dataset.copyText;
+          const defaultLabel = button.dataset.defaultLabel ?? "Kopiuj";
+          const labelTarget = button.querySelector<HTMLElement>("span") ?? button;
+          if (!value) return;
+
+          let copied = false;
+          if (navigator.clipboard?.writeText) {
+            try {
+              await navigator.clipboard.writeText(value);
+              copied = true;
+            } catch {
+              copied = false;
+            }
+          }
+
+          labelTarget.textContent = copied ? "Skopiowano!" : "Skopiuj ręcznie";
+          if (live) {
+            live.textContent = copied
+              ? `Skopiowano: ${value}`
+              : "Nie udało się skopiować automatycznie.";
+          }
+          window.setTimeout(() => {
+            labelTarget.textContent = defaultLabel;
+          }, 2200);
+        },
+        { signal },
+      );
+    });
+  };
+
+  document.addEventListener("astro:page-load", initCopyButtons);
+  document.addEventListener("astro:before-preparation", () => {
+    copyController?.abort();
+  });
+</script>

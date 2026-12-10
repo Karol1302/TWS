@@ -1,0 +1,55 @@
+---
+import PageHeader from "../components/PageHeader.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getResolvedSiteConfig } from "../lib/site";
+
+const { contact: contactInfo } = await getResolvedSiteConfig();
+---
+
+<BaseLayout
+  title="Kontakt"
+  description="Kontakt ze stowarzyszeniem Tradycja w Siodle — e-mail, region działania oraz media społecznościowe."
+>
+  <PageHeader
+    eyebrow="kontakt"
+    title="Porozmawiajmy"
+    accent="lokalnie"
+    intro="Najprościej złapiesz nas mailowo lub przez nasze profile w mediach społecznościowych — bez zbędnych formularzy."
+  />
+  <section class="section">
+    <div class="shell contact-grid">
+      <div class="prose-block">
+        <p class="eyebrow">Zapraszamy do kontaktu</p>
+        <h2>Chętnie odpowiemy na wiadomości</h2>
+        <p class="lead">
+          Napisz do nas w sprawie nadchodzących wyjazdów, współpracy lokalnej, wolontariatu lub
+          materiałów historycznych o Beskidzie Małym.
+        </p>
+        <p>
+          Najszybszą formą kontaktu i źródłem bieżących zaproszeń na wydarzenia są nasze profile na
+          Facebooku i Instagramie.
+        </p>
+      </div>
+      <div class="marginal-note">
+        <p class="eyebrow">Bezpośrednio</p>
+        <ul class="contact-details">
+          <li>
+            <strong>E-mail:</strong> <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
+          </li>
+          <li>
+            <strong>Telefon:</strong> {contactInfo.phoneDemo}
+          </li>
+          <li>
+            <strong>Obszar działania:</strong> {contactInfo.region}
+          </li>
+          <li>
+            <strong>Teren spotkań:</strong> {contactInfo.meetingPlace}
+          </li>
+        </ul>
+        <p class="eyebrow">Społeczność</p>
+        <SocialLinks />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
